@@ -1,0 +1,52 @@
+# 1. 依赖目录 (最重要)
+# 看到你目录里有 package-lock.json，说明必然有 node_modules
+# 这个文件夹体积巨大，且可以通过 npm install 恢复，绝不要上传
+node_modules/
+
+# 2. 环境变量与敏感信息
+# 包含密码、API Key 等敏感信息的文件，严禁上传
+.env
+.env.local
+.env.*.local
+
+# 3. 编辑器与 IDE 配置
+# 你的目录里出现了 .claude 文件夹，这通常是编辑器插件生成的本地配置
+# 建议忽略，除非你的团队需要共享这些配置
+.idea/
+.vscode/
+.claude/
+*.sublime-project
+*.sublime-workspace
+
+# 4. 操作系统生成的垃圾文件
+# macOS 系统生成的隐藏文件
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows 系统生成的缩略图和图标
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# 5. 日志文件
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 6. 构建输出与缓存
+# 根据你的构建工具（Webpack/Vite/Next.js等），通常会有 dist 或 build 目录
+dist/
+build/
+.cache/
+*.tsbuildinfo
+
+# 7. 测试与覆盖率报告
+coverage/
+
+# 8. 其他
+# 临时文件
+*.tmp
+*.temp

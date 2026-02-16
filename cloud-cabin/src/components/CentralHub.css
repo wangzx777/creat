@@ -1,0 +1,445 @@
+/* ========================================
+   CentralHub - 生命监视器侧边栏
+   Life Monitor Sidebar
+   ======================================== */
+
+/* 主容器 */
+.central-hub {
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+/* 生命监视器主卡片 - 玻璃态 */
+.life-monitor {
+  width: 100%;
+  max-width: 380px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 8px 40px rgba(31, 38, 135, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 时间头部 */
+.time-header {
+  text-align: center;
+  padding-bottom: 8px;
+}
+
+.main-time {
+  font-size: 3.2rem;
+  font-weight: 200;
+  color: #2D3142;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+
+.main-date {
+  font-size: 0.8rem;
+  color: #6B7280;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* Section 1: 状态胶囊 (Status Capsule) */
+.status-capsule {
+  position: relative;
+}
+
+.capsule-glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px);
+  border-radius: 24px;
+  padding: 16px;
+  position: relative;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  transition: all 0.3s ease;
+}
+
+.capsule-glass:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.gif-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.5));
+}
+
+.status-gif {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gif-shade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 35%;
+  background: linear-gradient(to top, rgba(0,0,0,0.15), transparent);
+  pointer-events: none;
+}
+
+.status-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+}
+
+.status-pulse {
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* Section 2: 进度牌组 (Progress Deck) */
+.progress-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.deck-card {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+}
+
+.deck-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-icon {
+  font-size: 1rem;
+}
+
+.card-title {
+  font-size: 0.8rem;
+  color: #6B7280;
+  font-weight: 500;
+  flex: 1;
+  margin-left: 6px;
+}
+
+.card-value {
+  font-size: 0.8rem;
+  color: #2D3142;
+  font-weight: 600;
+}
+
+/* 发光粒子进度条 */
+.shimmer-progress {
+  position: relative;
+}
+
+.progress-bg {
+  height: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #E8B4B8, #A8C5E2);
+  border-radius: 3px;
+  position: relative;
+  box-shadow:
+    0 0 10px rgba(232, 180, 184, 0.4),
+    0 0 20px rgba(232, 180, 184, 0.2);
+  animation: progressGlow 2s ease-in-out infinite;
+}
+
+@keyframes progressGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(232, 180, 184, 0.4), 0 0 16px rgba(232, 180, 184, 0.2); }
+  50% { box-shadow: 0 0 12px rgba(232, 180, 184, 0.6), 0 0 24px rgba(232, 180, 184, 0.3); }
+}
+
+.shimmer-effect {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+  animation: shimmerMove 2s infinite;
+}
+
+@keyframes shimmerMove {
+  0% { left: -50%; }
+  100% { left: 150%; }
+}
+
+.glow-particles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 50%;
+  animation: particleFloat 2s infinite;
+}
+
+.glow-particles span:nth-child(1) { left: 20%; animation-delay: 0s; }
+.glow-particles span:nth-child(2) { left: 50%; animation-delay: 0.5s; }
+.glow-particles span:nth-child(3) { left: 80%; animation-delay: 1s; }
+
+@keyframes particleFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* 倒计时并排 */
+.deck-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mini-content {
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.mini-icon {
+  font-size: 1.25rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.mini-number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #2D3142;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.mini-label {
+  font-size: 0.6875rem;
+  color: #6B7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 每日便签 */
+.daily-note {
+  margin-top: 4px;
+}
+
+.note-paper {
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF5D6 100%);
+  border-radius: 12px;
+  padding: 20px 16px 16px;
+  position: relative;
+  transform: rotate(-1deg);
+  box-shadow:
+    2px 3px 10px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+  transition: all 0.3s ease;
+}
+
+.note-paper:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow:
+    4px 6px 16px rgba(0,0,0,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.tape {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35%;
+  height: 14px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.note-inner {
+  position: relative;
+}
+
+.note-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mood-emoji {
+  font-size: 1.125rem;
+}
+
+.note-date {
+  font-size: 0.6875rem;
+  color: #9CA3AF;
+  font-weight: 500;
+}
+
+.note-body {
+  font-size: 0.9375rem;
+  color: #4B5563;
+  line-height: 1.6;
+  margin: 0 0 12px 0;
+}
+
+.note-sign {
+  text-align: right;
+  font-size: 0.8125rem;
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+/* 考研倒计时 */
+.exam-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(168, 197, 226, 0.2);
+  border-radius: 16px;
+  border: 1px solid rgba(168, 197, 226, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.exam-icon {
+  font-size: 2rem;
+}
+
+.exam-text {
+  flex: 1;
+}
+
+.exam-small {
+  font-size: 0.75rem;
+  color: #6B7280;
+  margin-bottom: 2px;
+}
+
+.exam-big {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2D3142;
+}
+
+.exam-big span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6B7280;
+  margin-left: 2px;
+}
+
+/* 滚动条美化 */
+.central-hub::-webkit-scrollbar {
+  width: 4px;
+}
+
+.central-hub::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.central-hub::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+/* 动画定义 */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+@keyframes progressGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(232, 180, 184, 0.4), 0 0 16px rgba(232, 180, 184, 0.2); }
+  50% { box-shadow: 0 0 12px rgba(232, 180, 184, 0.6), 0 0 24px rgba(232, 180, 184, 0.3); }
+}
+
+@keyframes shimmerMove {
+  0% { left: -50%; }
+  100% { left: 150%; }
+}
+
+@keyframes particleFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.3; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .central-hub {
+    padding: 12px;
+  }
+
+  .life-monitor {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .main-time {
+    font-size: 2.5rem;
+  }
+
+  .deck-row {
+    grid-template-columns: 1fr;
+  }
+}

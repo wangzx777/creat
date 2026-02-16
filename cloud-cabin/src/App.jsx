@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import LiveStatus from './components/LiveStatus';
-import TimeGoal from './components/TimeGoal';
+import React, { useState, useEffect, useRef } from 'react';
+import CentralHub from './components/CentralHub';
 import MemoryGalaxy from './components/MemoryGalaxy';
+import EmotionalStats from './components/EmotionalStats';
 import InteractiveVending from './components/InteractiveVending';
 import CompanionChat from './components/CompanionChat';
 import './App.css';
@@ -11,22 +11,42 @@ const MOCK_DATA = {
   user: {
     name: '小云',
     avatar: 'https://api.dicebear.com/7.x/pixel-art/svg?seed=cloud&backgroundColor=b6e3f4',
-    status: 'focus', // focus, sleep, eat, relax
+    status: 'focus',
     statusText: '正在专注学习 ✨',
     partnerName: '小林',
+    partnerAvatar: 'https://api.dicebear.com/7.x/pixel-art/svg?seed=lin&backgroundColor=f5d5cb',
   },
   timeGoals: {
     examDate: '2025-06-15',
     meetDate: '2025-02-14',
-    dailyGoal: 8, // 小时
+    dailyGoal: 8,
     dailyProgress: 6.5,
   },
   memories: [
-    { id: 1, url: 'https://picsum.photos/400/300?random=1', caption: '第一次见面', date: '2023-12-25' },
-    { id: 2, url: 'https://picsum.photos/400/300?random=2', caption: '一起看过的海', date: '2024-06-01' },
-    { id: 3, url: 'https://picsum.photos/400/300?random=3', caption: '你的生日', date: '2024-09-15' },
-    { id: 4, url: 'https://picsum.photos/400/300?random=4', caption: '视频通话截图', date: '2024-11-20' },
+    { id: 1, url: 'https://picsum.photos/400/300?random=1', caption: '第一次见面', date: '2023-12-25', mood: 'happy' },
+    { id: 2, url: 'https://picsum.photos/400/300?random=2', caption: '一起看过的海', date: '2024-06-01', mood: 'peaceful' },
+    { id: 3, url: 'https://picsum.photos/400/300?random=3', caption: '你的生日', date: '2024-09-15', mood: 'excited' },
+    { id: 4, url: 'https://picsum.photos/400/300?random=4', caption: '视频通话截图', date: '2024-11-20', mood: 'happy' },
+    { id: 5, url: 'https://picsum.photos/400/300?random=5', caption: '第一次旅行', date: '2024-01-01', mood: 'adventurous' },
+    { id: 6, url: 'https://picsum.photos/400/300?random=6', caption: '雨天约会', date: '2024-03-15', mood: 'romantic' },
   ],
+  emotionalData: {
+    moodHistory: [
+      { day: 'Mon', value: 7, label: '开心' },
+      { day: 'Tue', value: 6, label: '平静' },
+      { day: 'Wed', value: 8, label: '兴奋' },
+      { day: 'Thu', value: 5, label: '疲倦' },
+      { day: 'Fri', value: 7, label: '期待' },
+      { day: 'Sat', value: 9, label: '幸福' },
+      { day: 'Sun', value: 8, label: '满足' },
+    ],
+    heartbeatSync: {
+      lastSync: '2分钟前',
+      syncCount: 42,
+    },
+    weeklyCompanion: 42,
+    trend: '+8',
+  },
   vouchers: [
     { id: 'bubble-tea', name: '奶茶券', icon: 'bubble-tea', description: '兑换一杯你喜欢的奶茶', color: '#E8B4B8' },
     { id: 'call', name: '连麦券', icon: 'call', description: '无条件连麦30分钟', color: '#A8C5E2' },
@@ -39,6 +59,37 @@ function App() {
   const [data] = useState(MOCK_DATA);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
+
+  // 初始化音频
+  useEffect(() => {
+    audioRef.current = new Audio('/music1.mp3');
+    audioRef.current.loop = true;
+    audioRef.current.volume = 0.5;
+
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // 切换播放/暂停
+  const toggleMusic = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().catch(() => {
+        console.log('播放需要用户交互');
+      });
+      setIsPlaying(true);
+    }
+  };
 
   // 鼠标视差效果
   useEffect(() => {
@@ -50,7 +101,6 @@ function App() {
     };
     window.addEventListener('mousemove', handleMouseMove);
 
-    // 入场动画
     setTimeout(() => setIsLoaded(true), 100);
 
     return () => window.removeEventListener('mousemove', handleMouseMove);
@@ -88,37 +138,57 @@ function App() {
             <span className="title-icon">☁️</span>
             云端小屋
           </h1>
-          <p className="app-subtitle">我们的远程陪伴空间</p>
+
+          {/* 音乐播放按钮 - 带波形可视化 */}
+          <button
+            className={`music-wave-btn ${isPlaying ? 'playing' : ''}`}
+            onClick={toggleMusic}
+            aria-label={isPlaying ? '暂停音乐' : '播放音乐'}
+          >
+            {/* 波形条容器 */}
+            <div className="wave-bars">
+              <span className="bar bar-1" />
+              <span className="bar bar-2" />
+              <span className="bar bar-3" />
+              <span className="bar bar-4" />
+              <span className="bar bar-5" />
+              <span className="bar bar-6" />
+            </div>
+
+            {/* 播放/暂停图标 */}
+            <span className="play-icon">
+              {isPlaying ? '⏸' : '▶'}
+            </span>
+
+            {/* 文字标签 */}
+            <span className="music-label">
+              {isPlaying ? '暂停' : '播放音乐'}
+            </span>
+          </button>
         </header>
 
-        {/* Bento Grid 布局 */}
-        <div className="bento-grid">
-          {/* 左侧大区域 - Live Status */}
-          <div className="bento-item bento-live-status">
-            <LiveStatus user={data.user} />
+        {/* 新的艺术布局 */}
+        <div className="artistic-layout">
+          {/* 左侧 - 中央枢纽 */}
+          <div className="layout-left">
+            <CentralHub
+              user={data.user}
+              timeGoals={data.timeGoals}
+            />
           </div>
 
-          {/* 右上角 - Time & Goal */}
-          <div className="bento-item bento-time-goal">
-            <TimeGoal goals={data.timeGoals} />
-          </div>
-
-          {/* 右中 - Memory Galaxy */}
-          <div className="bento-item bento-memory">
-            <MemoryGalaxy memories={data.memories} />
-          </div>
-
-          {/* 底部左侧 - Interactive Vending */}
-          <div className="bento-item bento-vending">
-            <InteractiveVending vouchers={data.vouchers} />
-          </div>
-
-          {/* 底部右侧 - 统计或快捷入口 */}
-          <div className="bento-item bento-stats">
-            <div className="stats-content">
-              <h3>本周陪伴</h3>
-              <div className="stat-number">42<span className="stat-unit">小时</span></div>
-              <div className="stat-trend">↑ 比上周多 8 小时</div>
+          {/* 右侧 - 回忆星河 + 情感数据 */}
+          <div className="layout-right">
+            <div className="right-top">
+              <MemoryGalaxy memories={data.memories} />
+            </div>
+            <div className="right-bottom">
+              <div className="right-bottom-left">
+                <EmotionalStats data={data.emotionalData} />
+              </div>
+              <div className="right-bottom-right">
+                <InteractiveVending vouchers={data.vouchers} />
+              </div>
             </div>
           </div>
         </div>

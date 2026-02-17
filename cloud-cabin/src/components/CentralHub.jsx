@@ -10,6 +10,13 @@ const STATUS_CONFIG = {
   music: { label: '听音乐', gif: '/music.gif', color: '#F5D5CB' },
 };
 
+// 电池电量对应的颜色和图标
+const BATTERY_CONFIG = {
+  high: { color: '#10B981', icon: '🔋' },    // 70-100
+  medium: { color: '#F59E0B', icon: '🔋' }, // 30-69
+  low: { color: '#EF4444', icon: '🪫' },     // 0-29
+};
+
 function CentralHub({ user, timeGoals }) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [countdowns, setCountdowns] = useState({
@@ -19,6 +26,15 @@ function CentralHub({ user, timeGoals }) {
   });
 
   const statusConfig = STATUS_CONFIG[user.status] || STATUS_CONFIG.focus;
+
+  // 获取电池配置
+  const getBatteryConfig = (level) => {
+    if (level >= 70) return BATTERY_CONFIG.high;
+    if (level >= 30) return BATTERY_CONFIG.medium;
+    return BATTERY_CONFIG.low;
+  };
+
+  const batteryConfig = getBatteryConfig(user.batteryLevel);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -43,6 +59,19 @@ function CentralHub({ user, timeGoals }) {
 
   const formatTime = (date) => date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
   const formatDate = (date) => date.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'short' });
+  const formatShortDate = (dateStr) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+  };
+
+  // 计算进度百分比（假设考研准备周期为365天，见面周期为180天）
+  const calculateProgress = (days, totalDays) => {
+    const progress = ((totalDays - days) / totalDays) * 100;
+    return Math.max(0, Math.min(100, progress));
+  };
+
+  const examProgress = calculateProgress(countdowns.exam.days, 365);
+  const meetProgress = calculateProgress(countdowns.meet.days, 180);
 
   return (
     <div className="central-hub">
@@ -54,68 +83,94 @@ function CentralHub({ user, timeGoals }) {
           <div className="main-date">{formatDate(currentTime)}</div>
         </div>
 
-        {/* Section 1: 状态胶囊 */}
-        <div className="status-capsule">
-          <div className="capsule-glass">
-            <div className="gif-container">
-              <img src={statusConfig.gif} alt={statusConfig.label} className="status-gif" />
-              <div className="gif-shade" />
+        {/* Section 1: 状态胶囊 + 电池 */}
+        <div className="status-section">
+          <div className="status-capsule">
+            <div className="capsule-glass">
+              <div className="gif-container">
+                <img src={statusConfig.gif} alt={statusConfig.label} className="status-gif" />
+                <div className="gif-shade" />
+              </div>
+              <div className="status-badge" style={{ background: statusConfig.color }}>
+                <span className="status-pulse" />
+                <span className="status-text">{statusConfig.label}</span>
+              </div>
             </div>
-            <div className="status-badge" style={{ background: statusConfig.color }}>
-              <span className="status-pulse" />
-              <span className="status-text">{statusConfig.label}</span>
+          </div>
+
+          {/* 电池组件 */}
+          <div className="battery-card">
+            <div className="battery-header">
+              <span className="battery-icon">{batteryConfig.icon}</span>
+              <span className="battery-label">精力值</span>
+            </div>
+            <div className="battery-display">
+              <div className="battery-bar">
+                <div
+                  className="battery-fill"
+                  style={{
+                    width: `${user.batteryLevel}%`,
+                    backgroundColor: batteryConfig.color
+                  }}
+                />
+              </div>
+              <span className="battery-percent">{user.batteryLevel}%</span>
             </div>
           </div>
         </div>
 
-        {/* Section 2: 进度牌组 */}
-        <div className="progress-deck">
-
-          {/* 目标进度 */}
-          <div className="deck-card goal-card">
-            <div className="card-header">
-              <span className="card-icon">🎯</span>
-              <span className="card-title">今日专注</span>
-              <span className="card-value">6.5 / 8h</span>
+        {/* Section 2: 倒计时牌组 */}
+        <div className="countdown-section">
+          {/* 见面和考研倒计时并排 */}
+          <div className="countdown-row">
+            {/* 见面倒计时 */}
+            <div className="countdown-card meet-card">
+              <div className="countdown-header">
+                <span className="countdown-icon">💕</span>
+                <span className="countdown-label">见面</span>
+              </div>
+              <div className="countdown-main">
+                <span className="countdown-number">{countdowns.meet.days}</span>
+                <span className="countdown-unit">天</span>
+              </div>
+              <div className="countdown-date">{formatShortDate(timeGoals.meetDate)}</div>
+              {/* 见面进度条 */}
+              <div className="date-progress">
+                <div className="date-progress-bg">
+                  <div className="date-progress-fill" style={{ width: `${meetProgress}%` }} />
+                </div>
+              </div>
             </div>
-            <div className="shimmer-progress">
-              <div className="progress-bg">
-                <div className="progress-fill" style={{ width: '81%' }}>
-                  <div className="shimmer-effect" />
-                  <div className="glow-particles">
-                    <span /><span /><span />
-                  </div>
+
+            {/* 考研倒计时 */}
+            <div className="countdown-card exam-card">
+              <div className="countdown-header">
+                <span className="countdown-icon">🎓</span>
+                <span className="countdown-label">考研</span>
+              </div>
+              <div className="countdown-main">
+                <span className="countdown-number">{countdowns.exam.days}</span>
+                <span className="countdown-unit">天</span>
+              </div>
+              <div className="countdown-date">{formatShortDate(timeGoals.examDate)}</div>
+              {/* 考研进度条 */}
+              <div className="date-progress">
+                <div className="date-progress-bg">
+                  <div className="date-progress-fill exam-fill" style={{ width: `${examProgress}%` }} />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* 倒计时并排 */}
-          <div className="deck-row">
-            <div className="deck-card mini-card">
-              <div className="mini-content">
-                <span className="mini-icon">💕</span>
-                <div className="mini-number">{countdowns.meet.days}</div>
-                <div className="mini-label">天后见面</div>
+          {/* 相伴天数 - 单独一行 */}
+          <div className="together-card">
+            <div className="together-content">
+              <span className="together-icon">💌</span>
+              <div className="together-info">
+                <span className="together-number">{countdowns.together}</span>
+                <span className="together-unit">天相伴</span>
               </div>
             </div>
-
-            <div className="deck-card mini-card">
-              <div className="mini-content">
-                <span className="mini-icon">💌</span>
-                <div className="mini-number">{countdowns.together}</div>
-                <div className="mini-label">天相伴</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 考研倒计时 */}
-        <div className="exam-bar">
-          <div className="exam-icon">🎓</div>
-          <div className="exam-text">
-            <div className="exam-small">距离考研</div>
-            <div className="exam-big">{countdowns.exam.days}<span>天</span></div>
           </div>
         </div>
 
